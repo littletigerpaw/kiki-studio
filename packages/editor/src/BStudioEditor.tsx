@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createEmptyDocument, type DesignDocument } from "@bstudio/schema";
 import { templates as defaultTemplates, type Template } from "@bstudio/templates";
-import { EditorContext } from "./context";
+import { EditorContext, HostContext, type HostFeatures } from "./context";
 import { createEditorStore } from "./store";
 import { Toolbar } from "./components/Toolbar";
 import { Palette } from "./components/Palette";
@@ -11,7 +11,7 @@ import { Inspector } from "./components/Inspector";
 import { TemplateGallery } from "./components/TemplateGallery";
 import "./editor.css";
 
-export interface BStudioEditorProps {
+export interface BStudioEditorProps extends HostFeatures {
   /** The design to start with. Defaults to an empty project. */
   initialDocument?: DesignDocument;
   /** Called whenever the design changes, so the host app can save it anywhere. */
@@ -33,6 +33,7 @@ export function BStudioEditor({
   onChange,
   templates = defaultTemplates,
   openTemplatesOnStart = false,
+  onExportApp,
   className,
   style,
 }: BStudioEditorProps) {
@@ -87,22 +88,24 @@ export function BStudioEditor({
 
   return (
     <EditorContext.Provider value={store}>
-      <div ref={rootRef} className={`bs-editor${className ? ` ${className}` : ""}`} style={style}>
-        <Toolbar />
-        <div className="bs-workspace">
-          <aside className="bs-panel bs-left">
-            <h2 className="bs-panel-title">Blocks</h2>
-            <Palette />
-            <h2 className="bs-panel-title">Layers</h2>
-            <Layers />
-          </aside>
-          <Canvas />
-          <aside className="bs-panel bs-right">
-            <Inspector />
-          </aside>
+      <HostContext.Provider value={{ onExportApp }}>
+        <div ref={rootRef} className={`bs-editor${className ? ` ${className}` : ""}`} style={style}>
+          <Toolbar />
+          <div className="bs-workspace">
+            <aside className="bs-panel bs-left">
+              <h2 className="bs-panel-title">Blocks</h2>
+              <Palette />
+              <h2 className="bs-panel-title">Layers</h2>
+              <Layers />
+            </aside>
+            <Canvas />
+            <aside className="bs-panel bs-right">
+              <Inspector />
+            </aside>
+          </div>
+          <TemplateGallery templates={templates} />
         </div>
-        <TemplateGallery templates={templates} />
-      </div>
+      </HostContext.Provider>
     </EditorContext.Provider>
   );
 }

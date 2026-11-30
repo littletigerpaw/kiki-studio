@@ -1,5 +1,6 @@
 import { parseDocument } from "@bstudio/schema";
-import { useEditor } from "../context";
+import { useState } from "react";
+import { useEditor, useHost } from "../context";
 import { downloadFile, pickTextFile } from "../download";
 import type { Device } from "../store";
 
@@ -11,6 +12,20 @@ export function Toolbar() {
   const device = useEditor((s) => s.device);
   const preview = useEditor((s) => s.preview);
   const { undo, redo, setPage, addPage, setDevice, setPreview, load, commit, setTemplatesOpen } = useEditor((s) => s);
+  const { onExportApp } = useHost();
+  const [buildingApp, setBuildingApp] = useState(false);
+
+  const exportApp = async () => {
+    if (!onExportApp) return;
+    setBuildingApp(true);
+    try {
+      await onExportApp(doc);
+    } catch (error) {
+      alert(`Couldn't build the app.\n\n${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setBuildingApp(false);
+    }
+  };
 
   // The exporter (and React's server renderer) is only loaded when the user exports
   const exportWith = async (kind: "html" | "json") => {
@@ -96,11 +111,22 @@ export function Toolbar() {
         </button>
         <button
           type="button"
-          className="bs-btn is-primary"
+          className={`bs-btn${onExportApp ? "" : " is-primary"}`}
           onClick={() => exportWith("html")}
         >
           Export website
         </button>
+        {onExportApp && (
+          <button
+            type="button"
+            className="bs-btn is-primary"
+            disabled={buildingApp}
+            onClick={exportApp}
+            title="Builds a Mac app (.dmg) of this design. The first build takes a few minutes."
+          >
+            {buildingApp ? "Building app…" : "Export app"}
+          </button>
+        )}
       </div>
     </header>
   );

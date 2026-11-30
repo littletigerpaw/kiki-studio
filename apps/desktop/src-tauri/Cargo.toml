@@ -1,0 +1,23 @@
+[package]
+name = "bstudio-desktop"
+version = "1.0.0"
+description = "Runs a BStudio design as a native desktop app"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "bstudio_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-opener = "2"
+
+# Small apps that still build quickly (each export is a release build)
+[profile.release]
+opt-level = "s"
+panic = "abort"
+strip = true

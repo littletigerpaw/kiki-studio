@@ -1,3 +1,5 @@
 node_modules
 dist
 .turbo
+# App/website exports built by BStudio
+exports

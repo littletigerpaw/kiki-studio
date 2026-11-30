@@ -30,9 +30,39 @@ function save(doc: DesignDocument) {
  * Your future projects can embed the editor exactly the same way,
  * saving to their own database instead of localStorage.
  */
+/**
+ * Asks the studio's local build service (apps/studio/desktop-export.ts) to build a Mac app,
+ * then downloads the .dmg. Only available while running `pnpm dev` on your own computer.
+ */
+async function exportApp(doc: DesignDocument) {
+  const headers = { "X-BStudio": "1" };
+  const response = await fetch("/api/export/desktop", {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(doc),
+  });
+  const result = (await response.json()) as { ok: boolean; file?: string; error?: string };
+  if (!result.ok || !result.file) throw new Error(result.error ?? "Unknown error");
+
+  const file = await fetch(`/api/export/desktop/file?name=${encodeURIComponent(result.file)}`, { headers });
+  if (!file.ok) throw new Error("The app was built but could not be downloaded.");
+  const url = URL.createObjectURL(await file.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = result.file;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 const saved = loadSaved();
 
 export function App() {
-  // First visit: show the sample design with the template gallery open
-  return <BStudioEditor initialDocument={saved ?? sampleDocument} openTemplatesOnStart={!saved} onChange={save} />;
+  return (
+    <BStudioEditor
+      initialDocument={saved ?? sampleDocument}
+      openTemplatesOnStart={!saved} // first visit: show the template gallery
+      onChange={save}
+      onExportApp={import.meta.env.DEV ? exportApp : undefined}
+    />
+  );
 }

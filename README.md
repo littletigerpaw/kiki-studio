@@ -22,7 +22,18 @@ A design is a JSON **document** (like a Lightroom edit recipe). Everything else 
 | `packages/editor` | `<BStudioEditor />`, the whole studio as one embeddable component |
 | `packages/templates` | 20 premade designs, built from reusable blocks (nav, hero, pricing, ...) with a palette per template |
 | `packages/exporter` | Turns a document into a standalone HTML website or a project file |
+| `apps/desktop` | Tauri app that shows a design as a native desktop app (the "Export app" button builds it) |
 | `apps/studio` | The studio web app: a thin host around the editor that autosaves to the browser |
+
+## Desktop app export
+
+Needs Rust (`curl https://sh.rustup.rs -sSf | sh`) and Xcode command line tools.
+
+- **From the studio:** click **Export app** (while running `pnpm dev`). The `.dmg` downloads when it's ready.
+- **From the terminal:** `pnpm --filter @bstudio/desktop export path/to/project.bstudio.json`
+
+Output goes to `exports/desktop/`. The first build compiles Tauri (a few minutes); later builds are much faster.
+Apps are unsigned: on another Mac, right-click → Open the first time. Signing for customers needs an Apple Developer account.
 
 ## Embedding in another project
 
