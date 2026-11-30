@@ -1,0 +1,29 @@
+{
+  "name": "@bstudio/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@bstudio/exporter": "workspace:*",
+    "@bstudio/renderer": "workspace:*",
+    "@bstudio/schema": "workspace:*",
+    "@bstudio/templates": "workspace:*",
+    "zustand": "^5.1.0"
+  }
+}
